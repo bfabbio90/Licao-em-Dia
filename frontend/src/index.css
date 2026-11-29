@@ -1008,6 +1008,79 @@ select:focus {
   font-size: 0.75rem;
 }
 
+.chip:hover {
+  background: color-mix(in srgb, var(--cor) 20%, white);
+}
+
+.chip.atrasada:hover {
+  background: color-mix(in srgb, var(--perigo) 16%, white);
+}
+
+.dica-licao {
+  position: fixed;
+  z-index: 40;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--texto);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.dica-licao.acima {
+  transform: translateY(-100%);
+}
+
+.dica-licao strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dica-materia {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto-2);
+}
+
+.dica-materia::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+.dica-rodape {
+  color: var(--texto-3);
+}
+
+.dica-atrasada {
+  color: var(--perigo);
+  font-weight: 500;
+}
+
+.dica-licao p {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  color: var(--texto-2);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+@media (hover: none) {
+  .dica-licao {
+    display: none;
+  }
+}
+
 .legenda {
   display: flex;
   flex-wrap: wrap;
@@ -1091,6 +1164,12 @@ select:focus {
   justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
+}
+
+.painel-licao-acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
 }
 
 .painel-licao-meta .licao-materia {
@@ -1236,5 +1315,121 @@ select:focus {
 
   .chip-mais {
     display: none;
+  }
+}
+
+.botao-perigo {
+  background: var(--perigo);
+}
+
+.botao-perigo:hover {
+  background: #912018;
+}
+
+.toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 40px));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--sucesso);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--texto);
+  font-size: 0.875rem;
+  animation: toast-entrar 0.2s ease-out;
+}
+
+.toast span {
+  flex: 1;
+}
+
+.toast-erro {
+  border-left-color: var(--perigo);
+}
+
+.toast-fechar {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: transparent;
+  color: var(--texto-3);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.toast-fechar:hover {
+  background: var(--fundo);
+  color: var(--texto);
+}
+
+@keyframes toast-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.dialogo {
+  width: min(400px, calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  box-shadow: var(--sombra-flutuante);
+  color: var(--texto);
+}
+
+.dialogo::backdrop {
+  background: rgb(28 27 25 / 0.4);
+}
+
+.dialogo-caixa {
+  padding: 20px;
+}
+
+.dialogo h2 {
+  margin: 0 0 6px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.dialogo p {
+  margin: 0;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.dialogo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .toasts {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
   }
 }

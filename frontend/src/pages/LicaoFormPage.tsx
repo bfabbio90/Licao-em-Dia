@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { buscarLicao, criarLicao, editarLicao, listarMaterias, mensagemDeErro } from '../api/api'
 import CampoData from '../components/CampoData'
+import { useAvisos } from '../contexts/avisos'
 import type { LicaoInput, Materia, StatusLicao } from '../types'
 import { hojeISO } from '../utils/datas'
 
@@ -12,6 +13,7 @@ export default function LicaoFormPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [parametros] = useSearchParams()
+  const { avisar } = useAvisos()
 
   // Para onde voltar ao salvar ou cancelar: a tela que abriu o formulário
   // (o calendário ou a lista de lições). Sem essa informação, vai para o início.
@@ -75,6 +77,7 @@ export default function LicaoFormPage() {
       } else {
         await criarLicao(dados)
       }
+      avisar(editando ? 'Lição atualizada.' : 'Lição criada.')
       navigate(voltarPara) // volta para a tela de onde veio
     } catch (e) {
       setErro(mensagemDeErro(e))

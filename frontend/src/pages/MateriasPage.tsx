@@ -3,12 +3,14 @@ import type { CSSProperties, FormEvent } from 'react'
 import { apagarMateria, criarMateria, listarMaterias, mensagemDeErro } from '../api/api'
 import { IconeLixeira, IconeMais } from '../components/Icones'
 import { useAuth } from '../contexts/auth'
+import { useAvisos } from '../contexts/avisos'
 import type { Materia } from '../types'
 import { corDaMateria } from '../utils/cores'
 
 export default function MateriasPage() {
   // Só o Admin pode criar e apagar matérias (a API também confere)
   const { ehAdmin } = useAuth()
+  const { avisar, confirmar } = useAvisos()
   const [materias, setMaterias] = useState<Materia[]>([])
   const [nome, setNome] = useState('')
   const [icone, setIcone] = useState('')
@@ -33,17 +35,25 @@ export default function MateriasPage() {
       setMaterias((atuais) => [...atuais, nova])
       setNome('')
       setIcone('')
+      avisar('Matéria criada.')
     } catch (e) {
       setErro(mensagemDeErro(e))
     }
   }
 
   async function handleApagar(id: number) {
-    if (!confirm('Apagar esta matéria?')) return
+    const confirmou = await confirmar({
+      titulo: 'Apagar esta matéria?',
+      mensagem: 'Só é possível apagar matérias que não têm lições.',
+      textoConfirmar: 'Apagar',
+      perigo: true,
+    })
+    if (!confirmou) return
     setErro('')
     try {
       await apagarMateria(id)
       setMaterias((atuais) => atuais.filter((m) => m.id !== id))
+      avisar('Matéria apagada.')
     } catch (e) {
       // Ex.: "Essa matéria tem lições. Apague as lições primeiro."
       setErro(mensagemDeErro(e))

@@ -9,6 +9,7 @@ import {
 } from '../api/api'
 import { IconeMais } from '../components/Icones'
 import LicaoCard from '../components/LicaoCard'
+import { useAvisos } from '../contexts/avisos'
 import type { Licao, Materia, StatusLicao } from '../types'
 
 type Filtro = 'Todas' | StatusLicao
@@ -16,6 +17,7 @@ type Filtro = 'Todas' | StatusLicao
 const FILTROS: Filtro[] = ['Todas', 'Pendente', 'Feita', 'Entregue']
 
 export default function LicoesPage() {
+  const { avisar, confirmar } = useAvisos()
   const [licoes, setLicoes] = useState<Licao[]>([])
   const [materias, setMaterias] = useState<Materia[]>([])
   const [filtro, setFiltro] = useState<Filtro>('Todas')
@@ -44,17 +46,25 @@ export default function LicoesPage() {
       const atualizada = await concluirLicao(id)
       // Troca só a lição que mudou e mantém as outras
       setLicoes((atuais) => atuais.map((l) => (l.id === id ? atualizada : l)))
+      avisar('Lição concluída.')
     } catch (e) {
       setErro(mensagemDeErro(e))
     }
   }
 
   async function handleApagar(id: number) {
-    if (!confirm('Apagar esta lição?')) return
+    const confirmou = await confirmar({
+      titulo: 'Apagar esta lição?',
+      mensagem: 'Ela sai do calendário e da lista. Não dá para desfazer.',
+      textoConfirmar: 'Apagar',
+      perigo: true,
+    })
+    if (!confirmou) return
     setErro('')
     try {
       await apagarLicao(id)
       setLicoes((atuais) => atuais.filter((l) => l.id !== id))
+      avisar('Lição apagada.')
     } catch (e) {
       setErro(mensagemDeErro(e))
     }
