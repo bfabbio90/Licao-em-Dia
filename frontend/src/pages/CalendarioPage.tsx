@@ -1,15 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router'
-import { concluirLicao, listarLicoes, listarMaterias, mensagemDeErro } from '../api/api'
+import {
+  apagarLicao,
+  concluirLicao,
+  listarLicoes,
+  listarMaterias,
+  mensagemDeErro,
+} from '../api/api'
 import {
   IconeCheck,
   IconeLapis,
+  IconeLixeira,
   IconeMais,
   IconeSetaDireita,
   IconeSetaEsquerda,
 } from '../components/Icones'
 import { useAuth } from '../contexts/auth'
+import { useAvisos } from '../contexts/avisos'
 import type { Licao, Materia } from '../types'
 import { corDaMateria } from '../utils/cores'
 import {
@@ -37,8 +45,29 @@ function estiloDaCor(materiaId: number): CSSProperties {
   return { '--cor': corDaMateria(materiaId) } as CSSProperties
 }
 
+const LARGURA_DICA = 260
+
+interface Dica {
+  licao: Licao
+  x: number
+  y: number
+  acima: boolean
+}
+
+function posicaoDaDica(elemento: HTMLElement, licao: Licao): Dica {
+  const caixa = elemento.getBoundingClientRect()
+  const acima = caixa.bottom + 180 > window.innerHeight
+  return {
+    licao,
+    x: Math.max(8, Math.min(caixa.left, window.innerWidth - LARGURA_DICA - 8)),
+    y: acima ? caixa.top - 6 : caixa.bottom + 6,
+    acima,
+  }
+}
+
 export default function CalendarioPage() {
   const { usuario } = useAuth()
+  const { avisar, confirmar } = useAvisos()
   const hoje = hojeISO()
 
   const [licoes, setLicoes] = useState<Licao[]>([])
@@ -52,6 +81,15 @@ export default function CalendarioPage() {
     return { ano: agora.getFullYear(), mes: agora.getMonth() }
   })
   const [diaSelecionado, setDiaSelecionado] = useState(hoje)
+
+  const [dica, setDica] = useState<Dica | null>(null)
+
+  useEffect(() => {
+    if (!dica) return
+    const fechar = () => setDica(null)
+    window.addEventListener('scroll', fechar, { passive: true })
+    return () => window.removeEventListener('scroll', fechar)
+  }, [dica])
 
   useEffect(() => {
     async function carregar() {
@@ -122,6 +160,25 @@ export default function CalendarioPage() {
     try {
       const atualizada = await concluirLicao(id)
       setLicoes((atuais) => atuais.map((l) => (l.id === id ? atualizada : l)))
+      avisar('Lição concluída.')
+    } catch (e) {
+      setErro(mensagemDeErro(e))
+    }
+  }
+
+  async function handleApagar(id: number) {
+    const confirmou = await confirmar({
+      titulo: 'Apagar esta lição?',
+      mensagem: 'Ela sai do calendário e da lista. Não dá para desfazer.',
+      textoConfirmar: 'Apagar',
+      perigo: true,
+    })
+    if (!confirmou) return
+    setErro('')
+    try {
+      await apagarLicao(id)
+      setLicoes((atuais) => atuais.filter((l) => l.id !== id))
+      avisar('Lição apagada.')
     } catch (e) {
       setErro(mensagemDeErro(e))
     }
@@ -235,6 +292,8 @@ export default function CalendarioPage() {
                           key={licao.id}
                           className={classesChip.join(' ')}
                           style={estiloDaCor(licao.materiaId)}
+                          onMouseEnter={(e) => setDica(posicaoDaDica(e.currentTarget, licao))}
+                          onMouseLeave={() => setDica(null)}
                         >
                           {licao.titulo}
                         </span>
@@ -308,15 +367,25 @@ export default function CalendarioPage() {
                       </span>
                     </div>
 
-                    <Link
-                      to={`/licoes/${licao.id}/editar`}
-                      state={{ de: '/' }}
-                      className="botao-icone"
-                      aria-label={`Editar "${licao.titulo}"`}
-                      title="Editar"
-                    >
-                      <IconeLapis />
-                    </Link>
+                    <div className="painel-licao-acoes">
+                      <Link
+                        to={`/licoes/${licao.id}/editar`}
+                        state={{ de: '/' }}
+                        className="botao-icone"
+                        aria-label={`Editar "${licao.titulo}"`}
+                        title="Editar"
+                      >
+                        <IconeLapis />
+                      </Link>
+                      <button
+                        className="botao-icone botao-icone-perigo"
+                        onClick={() => handleApagar(licao.id)}
+                        aria-label={`Apagar "${licao.titulo}"`}
+                        title="Apagar"
+                      >
+                        <IconeLixeira />
+                      </button>
+                    </div>
                   </li>
                 )
               })}
@@ -333,6 +402,29 @@ export default function CalendarioPage() {
           </Link>
         </aside>
       </div>
+
+      {dica && (
+        <div
+          className={`dica-licao${dica.acima ? ' acima' : ''}`}
+          style={{ left: dica.x, top: dica.y, width: LARGURA_DICA }}
+          aria-hidden="true"
+        >
+          <strong>{dica.licao.titulo}</strong>
+          <span className="dica-materia" style={estiloDaCor(dica.licao.materiaId)}>
+            {nomeDaMateria(dica.licao.materiaId)}
+          </span>
+          <span className="dica-rodape">
+            {diaPorExtenso(diaDaLicao(dica.licao))}
+            {' · '}
+            {estaAtrasada(dica.licao) ? (
+              <span className="dica-atrasada">Atrasada</span>
+            ) : (
+              dica.licao.status
+            )}
+          </span>
+          {dica.licao.descricao && <p>{dica.licao.descricao}</p>}
+        </div>
+      )}
     </section>
   )
 }
