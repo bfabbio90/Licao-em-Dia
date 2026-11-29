@@ -30,7 +30,7 @@ O projeto também é a forma que encontrei de estudar e praticar ASP.NET Core, E
 
 ![Calendário do mês com resumo do dia, grade das lições e painel do dia selecionado](docs/tela-calendario.png)
 
-É a primeira tela depois do login. No topo, um resumo com as lições para hoje, para os próximos 7 dias, as atrasadas e as feitas no mês. A grade mostra as lições de cada dia na cor da matéria: atrasadas em vermelho e concluídas riscadas. Ao clicar num dia, o painel da direita lista as lições daquele dia, com os botões para concluir, editar e adicionar uma lição já com a data preenchida.
+É a primeira tela depois do login. No topo, um resumo com as lições para hoje, para os próximos 7 dias, as atrasadas e as feitas no mês. A grade mostra as lições de cada dia na cor da matéria: atrasadas em vermelho e concluídas riscadas. Ao passar o mouse numa lição da grade, um cartão mostra o título completo, a matéria, a data, a situação e a descrição. Ao clicar num dia, o painel da direita lista as lições daquele dia, com os botões para concluir, editar, apagar e adicionar uma lição já com a data preenchida.
 
 ### Login e cadastro
 
@@ -60,6 +60,10 @@ O formulário de lição volta para a tela de onde foi aberto (calendário ou li
 - filtrar por status (todas, pendentes, feitas, entregues);
 - destaque para as atrasadas: pendentes com a data de entrega já passada;
 - cada conta vê e altera somente as próprias lições.
+
+**Avisos**
+- uma mensagem rápida no canto da tela confirma cada ação: lição criada, atualizada, concluída ou apagada, matéria criada ou apagada;
+- antes de apagar, um diálogo pede confirmação (fecha com Esc, Cancelar ou clique fora).
 
 **Matérias**
 - cada matéria tem uma cor fixa, calculada pelo `id`, usada no calendário e na lista;
@@ -110,6 +114,7 @@ flowchart LR
 **Frontend**
 - As telas não fazem requisições direto: tudo passa por `api.ts`, que coloca o token no cabeçalho `Authorization` e trata `401` e `403`.
 - O `AuthProvider` guarda quem está logado, e as telas consultam com o hook `useAuth()`. O `RotaProtegida` manda para o login quem não está logado.
+- O `AvisosProvider` mostra os avisos e o diálogo de confirmação; as telas usam o hook `useAvisos()`.
 - Datas são tratadas em `utils/datas.ts`, sempre no fuso local, para evitar que `2026-11-27` vire o dia anterior no Brasil.
 
 Cada parte tem um README com mais detalhes: [backend](backend/README.md) e [frontend](frontend/README.md).
@@ -244,6 +249,7 @@ O `.env.local` guarda o endereço da API (`VITE_API_URL`). Abra `http://localhos
 | Dono da lição preenchido pela API | o cliente nunca escolhe o dono; ele vem do token |
 | Lição de outra conta responde `404` | não revela que a lição existe |
 | Todas as chamadas em `api.ts` | as telas não conhecem endereços nem tratam erros de rede |
+| Diálogo com `<dialog>` nativo | prende o foco e fecha com Esc sem biblioteca; substitui o `confirm()` do navegador |
 | Calendário e campo de data feitos à mão | poucas funções em `datas.ts` resolvem, sem dependências extras, e sempre em português |
 | Segredos no User Secrets | senha do banco, chave do JWT e admin nunca entram no Git |
 
