@@ -46,11 +46,15 @@ frontend/src/
     CampoData.tsx        campo de data dd/mm/aaaa com calendário próprio
     Apresentacao.tsx     mensagem das telas de login e cadastro
     Icones.tsx           ícones SVG (traço, herdam a cor do texto)
+    Toasts.tsx           avisos rápidos no canto da tela
+    DialogoConfirmacao.tsx  diálogo de confirmação (<dialog> nativo)
   contexts/
     auth.ts              contexto do login e o hook useAuth()
     AuthProvider.tsx     guarda quem está logado; entrar e sair
+    avisos.ts            contexto dos avisos e o hook useAvisos()
+    AvisosProvider.tsx   mostra os toasts e o diálogo de confirmação
   pages/
-    CalendarioPage.tsx   página inicial: resumo, grade do mês e painel do dia
+    CalendarioPage.tsx   página inicial: resumo, grade do mês, cartão ao passar o mouse e painel do dia
     LicoesPage.tsx       lista com filtro por status
     LicaoFormPage.tsx    criar e editar lição
     MateriasPage.tsx     lista de matérias (admin cadastra e apaga)
@@ -95,12 +99,25 @@ As rotas protegidas ficam dentro de `<RotaProtegida />` no `App.tsx`. Qualquer o
 - Depois do cadastro, a tela vai para o login com o e-mail preenchido. O login automático não acontece.
 - `ehAdmin` esconde o que a conta não pode fazer, como os botões de matéria. Quem garante a permissão de verdade é a API.
 
+### Avisos (`contexts/avisos.ts`)
+
+- `useAvisos()` dá `avisar(mensagem, tipo?)` e `confirmar(opcoes)`.
+- `avisar` mostra um toast que some em 3,5 segundos. O `AvisosProvider` fica fora das rotas, então o aviso continua visível depois de trocar de tela (ex.: salvar a lição e voltar ao calendário).
+- `confirmar` abre o diálogo e devolve uma `Promise<boolean>`: `if (!(await confirmar({ titulo: 'Apagar esta lição?', perigo: true }))) return`.
+- Erros continuam aparecendo na própria tela, com a classe `erro`.
+
 ### Datas (`utils/datas.ts`)
 
 - A API manda datas como `"2026-11-27T00:00:00"`; o front usa os 10 primeiros caracteres.
 - `deISO` cria o `Date` no fuso local. `new Date("2026-11-27")` seria lido em UTC e, no Brasil, cairia no dia anterior.
 - `diasDaGrade` monta a grade do mês, de domingo a sábado. `nomeDoMes` e `diaPorExtenso` usam `Intl` em português.
 - `deDataBR` converte `dd/mm/aaaa` para o formato da API e recusa datas que não existem, como `31/04`.
+
+### Cartão da lição no calendário
+
+- Ao passar o mouse num chip da grade, aparece um cartão com os detalhes da lição.
+- Usa `position: fixed`, calculado pelo `getBoundingClientRect()` do chip, porque a grade esconde o que passa da célula. Abre acima quando falta espaço embaixo e some ao rolar a página.
+- Não aparece em telas sem hover (`@media (hover: none)`): no celular, os detalhes ficam no painel do dia.
 
 ### Formulário de lição
 
